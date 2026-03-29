@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepSeek Researcher Platform</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Overlay for Mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar for Settings -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fa-solid fa-microchip"></i> Config</h2>
+                <button class="close-sidebar" id="closeSidebar" title="Close Settings">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="config-section">
+                <label for="geminiApiKey">
+                    <span><i class="fa-solid fa-key"></i> Gemini API Key</span>
+                </label>
+                <input type="password" id="geminiApiKey" placeholder="AIZAy...">
+                <div class="help-text">Required for generating research.</div>
+            </div>
+
+            <div class="config-section">
+                <label for="elevenLabsApiKey">
+                    <span><i class="fa-solid fa-microphone-lines"></i> ElevenLabs API Key</span>
+                </label>
+                <input type="password" id="elevenLabsApiKey" placeholder="Enter ElevenLabs Key">
+                <div class="help-text">Required for Text-to-Speech (optional).</div>
+            </div>
+
+            <div class="config-section">
+                <button id="saveConfigBtn" class="btn-primary">
+                    <i class="fa-solid fa-save"></i> Save Keys
+                </button>
+                <div id="saveStatus" class="status-msg"></div>
+            </div>
+
+            <div class="config-section">
+                <label for="themeSelect">
+                    <span><i class="fa-solid fa-palette"></i> App Theme</span>
+                </label>
+                <select id="themeSelect" class="styled-select">
+                    <option value="dark">Dark (Default)</option>
+                    <option value="light">Light</option>
+                    <option value="blue">Deep Blue</option>
+                    <option value="purple">Purple Haze</option>
+                </select>
+            </div>
+
+            <div class="config-section">
+                <button id="viewBookmarksBtn" class="btn-action" style="justify-content: center; margin-top: 0.5rem; text-align: center; width: 100%;">
+                    <i class="fa-solid fa-bookmark"></i> View Bookmarks
+                </button>
+            </div>
+
+            <div class="sidebar-footer">
+                <p>Keys are stored strictly locally in your browser session.</p>
+            </div>
+        </aside>
+
+        <!-- Main Content area -->
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="logo">
+                    <h1>Nexus<span>Research</span></h1>
+                </div>
+                <button class="menu-toggle" id="menuToggle" title="Toggle Sidebar">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </header>
+
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="empty-state" id="emptyState">
+                        <i class="fa-solid fa-robot bot-icon"></i>
+                        <h2>In-depth AI Research Engine</h2>
+                        <p>Designed for Researchers, Developers, Students & Scientists.</p>
+                        <div class="search-options">
+                            <span class="badge"><i class="fa-solid fa-check"></i> Error Free</span>
+                            <span class="badge"><i class="fa-solid fa-check"></i> Structured Output</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input-wrapper">
+                    <div class="tts-indicator" id="ttsIndicator" style="display: none;">
+                        <div class="equalizer">
+                            <span class="bar"></span>
+                            <span class="bar"></span>
+                            <span class="bar"></span>
+                            <span class="bar"></span>
+                        </div>
+                        <p>Generating Speech...</p>
+                    </div>
+
+                    <div class="chat-input-box">
+                        <textarea id="topicInput" rows="1" placeholder=" Question here..."></textarea>
+                        <button id="searchBtn" class="btn-send" title="Send (Enter)">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div class="input-footer">
+                        <button id="stopAudioBtn" class="btn-action stop-btn" style="display:none;">
+                            <i class="fa-solid fa-stop"></i> Stop Audio
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Bookmarks Modal -->
+    <div class="modal-overlay" id="bookmarksModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-bookmark"></i> Saved Bookmarks</h2>
+                <div class="modal-header-actions" style="display: flex; gap: 1rem; align-items: center;">
+                    <button class="btn-action" id="clearAllBookmarksBtn" style="color: var(--error); border-color: rgba(239, 68, 68, 0.3); font-size: 0.85rem; padding: 0.3rem 0.6rem;" title="Clear all bookmarks">
+                        <i class="fa-solid fa-trash-can"></i> <span class="lbl" style="margin-left:0.2rem;">Clear All</span>
+                    </button>
+                    <button class="close-modal" id="closeBookmarksBtn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div class="modal-body" id="bookmarksList">
+                <!-- Bookmarks will be injected here -->
+                <p class="empty-bookmarks">No bookmarks saved yet.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Element -->
+    <audio id="ttsAudioPlayer"></audio>
+
+    <script src="script.js"></script>
+</body>
+</html>
